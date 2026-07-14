@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>For You 💕</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: none;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1a0a1a 0%, #2d1033 50%, #1a0a1a 100%);
+    height: 100dvh;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  .hearts-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .floating-heart {
+    position: absolute;
+    font-size: 20px;
+    opacity: 0.12;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.12; }
+    90% { opacity: 0.12; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 400px;
+    padding: 0 20px;
+    height: 100dvh;
+    height: 100vh;
+  }
+
+  .header {
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .header h1 {
+    font-size: clamp(1.1rem, 4.5vw, 1.4rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff6b9d, #ff3366, #ff6b9d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1px;
+  }
+
+  .header p {
+    font-size: clamp(0.65rem, 2.5vw, 0.75rem);
+    color: #aa7a9a;
+    margin-top: 2px;
+  }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 320px;
+    height: 5px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b9d, #ff3366);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-text {
+    font-size: clamp(0.6rem, 2.2vw, 0.7rem);
+    color: #aa7a9a;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .card-container {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 320 / 440;
+    flex-shrink: 0;
+    perspective: 1000px;
+  }
+
+  .card {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 24px;
+    text-align: center;
+    cursor: grab;
+    will-change: transform;
+    backface-visibility: hidden;
+    touch-action: none;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card-emoji {
+    font-size: clamp(2.5rem, 10vw, 3.5rem);
+    margin-bottom: 16px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  }
+
+  .card-text {
+    font-size: clamp(0.95rem, 3.8vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.5;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    max-width: 85%;
+  }
+
+  .card-number {
+    position: absolute;
+    bottom: 14px;
+    right: 16px;
+    font-size: 0.65rem;
+    color: rgba(255,255,255,0.35);
+    font-weight: 600;
+  }
+
+  .stamp {
+    position: absolute;
+    top: 24px;
+    padding: 6px 16px;
+    border: 4px solid;
+    border-radius: 10px;
+    font-size: clamp(1.3rem, 5vw, 1.8rem);
+    font-weight: 800;
+    letter-spacing: 3px;
+    opacity: 0;
+    transform: rotate(-15deg);
+    pointer-events: none;
+    text-transform: uppercase;
+  }
+
+  .stamp-like {
+    right: 16px;
+    color: #4cff72;
+    border-color: #4cff72;
+  }
+
+  .stamp-nope {
+    left: 16px;
+    color: #ff4444;
+    border-color: #ff4444;
+    transform: rotate(15deg);
+  }
+
+  .swipe-hint {
+    display: flex;
+    gap: 50px;
+    align-items: center;
+    flex-shrink: 0;
+    padding-bottom: env(safe-area-inset-bottom, 8px);
+  }
+
+  .hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: clamp(0.6rem, 2.2vw, 0.7rem);
+    font-weight: 600;
+    opacity: 0.45;
+  }
+
+  .hint-left { color: #ff4444; }
+  .hint-right { color: #4cff72; }
+
+  .hint-arrow {
+    font-size: clamp(0.9rem, 3.5vw, 1.2rem);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.45; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  /* ── Result Screen ── */
+  .result-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 24px 20px;
+    animation: fadeIn 0.5s ease;
+    width: 100%;
+    max-width: 400px;
+    height: 100dvh;
+    height: 100vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    justify-content: flex-start;
+    padding-top: env(safe-area-inset-top, 24px);
+    padding-bottom: env(safe-area-inset-bottom, 24px);
+  }
+
+  .result-screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-emoji { font-size: clamp(3.5rem, 12vw, 4.5rem); margin-top: 10px; }
+
+  .result-title {
+    font-size: clamp(1.4rem, 5.5vw, 1.8rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, #ff6b9d, #ff3366);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-subtitle {
+    font-size: clamp(0.82rem, 3vw, 0.95rem);
+    color: #cc99bb;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  .liked-list {
+    max-height: 35vh;
+    width: 100%;
+    max-width: 300px;
+    overflow-y: auto;
+    padding: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+
+  .liked-list::-webkit-scrollbar { width: 3px; }
+  .liked-list::-webkit-scrollbar-thumb { background: #ff6b9d; border-radius: 3px; }
+
+  .liked-item {
+    padding: 8px 10px;
+    font-size: clamp(0.72rem, 2.6vw, 0.82rem);
+    color: #ddaacc;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .liked-item:last-child { border-bottom: none; }
+
+  .restart-btn {
+    padding: 12px 32px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #ff6b9d, #ff3366);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(0.85rem, 3vw, 0.95rem);
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s;
+    box-shadow: 0 4px 20px rgba(255,51,102,0.4);
+    flex-shrink: 0;
+    margin-bottom: env(safe-area-inset-bottom, 8px);
+  }
+
+  .restart-btn:active { transform: scale(0.95); }
+
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .confetti {
+    position: absolute;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  @keyframes heartBurst {
+    0% { transform: scale(0); opacity: 1; }
+    50% { transform: scale(1.2); opacity: 0.8; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  .heart-burst {
+    position: fixed;
+    font-size: 2rem;
+    pointer-events: none;
+    z-index: 99;
+    animation: heartBurst 0.8s ease forwards;
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+<div class="confetti-container" id="confettiContainer"></div>
+
+<div class="app" id="app">
+  <div class="header">
+    <h1>♥ FOR MY LOVE ♥</h1>
+    <p>swipe right if you feel it 💕</p>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-text" id="progressText">1 / 100</div>
+
+  <div class="card-container" id="cardContainer"></div>
+
+  <div class="swipe-hint">
+    <div class="hint hint-left">
+      <span class="hint-arrow">←</span>
+      nope
+    </div>
+    <div class="hint hint-right">
+      <span class="hint-arrow">→</span>
+      like
+    </div>
+  </div>
+</div>
+
+<div class="result-screen" id="resultScreen">
+  <div class="result-emoji" id="resultEmoji"></div>
+  <div class="result-title" id="resultTitle"></div>
+  <div class="result-subtitle" id="resultSubtitle"></div>
+  <div class="liked-list" id="likedList"></div>
+  <button class="restart-btn" id="restartBtn">See Again ♥</button>
+</div>
+
+<script>
+const cards = [
+  { emoji: "💝", text: "I love you more than words could ever say", bg: "linear-gradient(135deg, #ff6b9d, #c44569)" },
+  { emoji: "🥰", text: "You make my heart skip a beat every single time", bg: "linear-gradient(135deg, #f093fb, #f5576c)" },
+  { emoji: "💕", text: "I love how you take care of me when I'm down", bg: "linear-gradient(135deg, #4facfe, #00f2fe)" },
+  { emoji: "😏", text: "I like you... but I like your dimples more", bg: "linear-gradient(135deg, #a18cd1, #fbc2eb)" },
+  { emoji: "🌹", text: "Every moment with you feels like a beautiful dream", bg: "linear-gradient(135deg, #ff9a9e, #fecfef)" },
+  { emoji: "😘", text: "Your smile is my favorite thing in this world", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "🫣", text: "I think about you way more than I should admit", bg: "linear-gradient(135deg, #a1c4fd, #c2e9fb)" },
+  { emoji: "✨", text: "You're the reason I believe in soulmates", bg: "linear-gradient(135deg, #fddb92, #d1fdff)" },
+  { emoji: "🍫", text: "I love you but I also love when you share your chocolate", bg: "linear-gradient(135deg, #c1c161, #d4d4b1)" },
+  { emoji: "🫶", text: "The way you laugh makes everything alright", bg: "linear-gradient(135deg, #ff9a9e, #fad0c4)" },
+  { emoji: "😈", text: "I like your personality... but your booty is a close second", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "💗", text: "You're my today and all of my tomorrows", bg: "linear-gradient(135deg, #fbc2eb, #a6c1ee)" },
+  { emoji: "🤗", text: "Your hugs are literally the best thing ever invented", bg: "linear-gradient(135deg, #84fab0, #8fd3f4)" },
+  { emoji: "🌸", text: "You make the world a more beautiful place just by existing", bg: "linear-gradient(135deg, #fda085, #f6d365)" },
+  { emoji: "😂", text: "I love you but please stop stealing the blankets", bg: "linear-gradient(135deg, #f6d365, #fda085)" },
+  { emoji: "💫", text: "You light up my life in ways you'll never know", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "🫢", text: "I love your eyes... especially when you look at me like that", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "🧸", text: "You're my cuddle buddy for life, no returns allowed", bg: "linear-gradient(135deg, #d4fc79, #96e6a1)" },
+  { emoji: "💍", text: "Just so you know, I'm never letting you go", bg: "linear-gradient(135deg, #f093fb, #f5576c)" },
+  { emoji: "🍰", text: "I love you more than cake... and that says A LOT", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "🦋", text: "You give me butterflies even after all this time", bg: "linear-gradient(135deg, #a1c4fd, #c2e9fb)" },
+  { emoji: "🤭", text: "I like you but I like your cooking even more", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "☀️", text: "You're my sunshine on the cloudiest days", bg: "linear-gradient(135deg, #fddb92, #d1fdff)" },
+  { emoji: "🎵", text: "Our love story is my favorite song on repeat", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "🧸", text: "I love how you look in my hoodie... mine now I guess", bg: "linear-gradient(135deg, #89f7fe, #66a6ff)" },
+  { emoji: "💫", text: "You're the plot twist I never saw coming but always needed", bg: "linear-gradient(135deg, #f093fb, #f5576c)" },
+  { emoji: "😤", text: "I love you even when you take forever to get ready", bg: "linear-gradient(135deg, #ff9a9e, #fad0c4)" },
+  { emoji: "🫠", text: "You make me melt faster than ice cream in summer", bg: "linear-gradient(135deg, #fbc2eb, #a6c1ee)" },
+  { emoji: "🏠", text: "Home isn't a place, it's wherever you are", bg: "linear-gradient(135deg, #84fab0, #8fd3f4)" },
+  { emoji: "🍕", text: "I love you 3000... especially when you bring pizza", bg: "linear-gradient(135deg, #f6d365, #fda085)" },
+  { emoji: "🫶", text: "The way you say my name gives me goosebumps", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "🌙", text: "I fall asleep smiling thinking about you every night", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "😤", text: "I like your brain... but let's be honest, those curves tho", bg: "linear-gradient(135deg, #f093fb, #f5576c)" },
+  { emoji: "🎀", text: "You deserve the world and I'll spend my life giving it to you", bg: "linear-gradient(135deg, #fbc2eb, #a6c1ee)" },
+  { emoji: "🔥", text: "You're hot and you know it... and I love that about you", bg: "linear-gradient(135deg, #ff9a9e, #fecfef)" },
+  { emoji: "☕", text: "You're my morning coffee — I need you to function", bg: "linear-gradient(135deg, #c1c161, #d4d4b1)" },
+  { emoji: "😇", text: "Even your annoying habits are cute to me", bg: "linear-gradient(135deg, #a1c4fd, #c2e9fb)" },
+  { emoji: "🧩", text: "You completed a puzzle I didn't even know was broken", bg: "linear-gradient(135deg, #84fab0, #8fd3f4)" },
+  { emoji: "🫣", text: "I like you... but I REALLY like your hair", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "🌊", text: "My love for you is deeper than the ocean", bg: "linear-gradient(135deg, #4facfe, #00f2fe)" },
+  { emoji: "🧸", text: "You're the big spoon of my dreams", bg: "linear-gradient(135deg, #d4fc79, #96e6a1)" },
+  { emoji: "⚡", text: "You give me electric feelings every single time", bg: "linear-gradient(135deg, #fddb92, #d1fdff)" },
+  { emoji: "💐", text: "You're the most beautiful flower in the garden of my life", bg: "linear-gradient(135deg, #ff9a9e, #fecfef)" },
+  { emoji: "🤭", text: "I love you but stop being right all the time", bg: "linear-gradient(135deg, #a18cd1, #fbc2eb)" },
+  { emoji: "🎬", text: "You're the main character in every dream I have", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "🫀", text: "You have my whole heart and I'm not taking it back", bg: "linear-gradient(135deg, #f5576c, #ff6b9d)" },
+  { emoji: "🍦", text: "You're sweeter than ice cream on a hot summer day", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "😤", text: "I love you but your snoring could wake the dead", bg: "linear-gradient(135deg, #89f7fe, #66a6ff)" },
+  { emoji: "🫶", text: "You're the reason I smile for no reason", bg: "linear-gradient(135deg, #fbc2eb, #a6c1ee)" },
+  { emoji: "🎭", text: "I like your cute face... but your dramatic side is peak entertainment", bg: "linear-gradient(135deg, #a18cd1, #fbc2eb)" },
+  { emoji: "🌌", text: "I'd cross a thousand galaxies just to be with you", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "💌", text: "Every love song reminds me of you", bg: "linear-gradient(135deg, #ff9a9e, #fad0c4)" },
+  { emoji: "🍷", text: "You age like fine wine and I'm here for every vintage", bg: "linear-gradient(135deg, #c1c161, #d4d4b1)" },
+  { emoji: "🫠", text: "I love your smile... but your laugh is what really gets me", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "🧸", text: "You're my favorite notification of all time", bg: "linear-gradient(135deg, #84fab0, #8fd3f4)" },
+  { emoji: "💓", text: "My heart chose you and it keeps choosing you every day", bg: "linear-gradient(135deg, #f5576c, #ff6b9d)" },
+  { emoji: "😈", text: "I like your intelligence... but that smile is weaponized", bg: "linear-gradient(135deg, #a1c4fd, #c2e9fb)" },
+  { emoji: "🌅", text: "Every sunrise is beautiful but not as beautiful as you", bg: "linear-gradient(135deg, #fda085, #f6d365)" },
+  { emoji: "🎶", text: "You're the melody that plays in my heart on repeat", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "🫣", text: "I love you but please stop taking all the pillow space", bg: "linear-gradient(135deg, #ff9a9e, #fad0c4)" },
+  { emoji: "🌿", text: "You make my life bloom in ways I never imagined", bg: "linear-gradient(135deg, #d4fc79, #96e6a1)" },
+  { emoji: "☕", text: "You're the chai to my cold winter evenings", bg: "linear-gradient(135deg, #c1c161, #d4d4b1)" },
+  { emoji: "✨", text: "You sparkle brighter than all the stars combined", bg: "linear-gradient(135deg, #fddb92, #d1fdff)" },
+  { emoji: "🏖️", text: "You're my paradise in a world full of chaos", bg: "linear-gradient(135deg, #4facfe, #00f2fe)" },
+  { emoji: "💫", text: "I'd choose you in a hundred lifetimes, in a hundred worlds", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "🫀", text: "You're the beat in my heart's favorite rhythm", bg: "linear-gradient(135deg, #f5576c, #ff6b9d)" },
+  { emoji: "🧸", text: "You're softer than my favorite blanket and twice as warm", bg: "linear-gradient(135deg, #d4fc79, #96e6a1)" },
+  { emoji: "😤", text: "I love your cooking... but ordering pizza is also an option", bg: "linear-gradient(135deg, #f6d365, #fda085)" },
+  { emoji: "🌺", text: "You make love feel like the most natural thing in the world", bg: "linear-gradient(135deg, #ff9a9e, #fecfef)" },
+  { emoji: "🫠", text: "I like your vibes... and your thighs, let's be real", bg: "linear-gradient(135deg, #f093fb, #f5576c)" },
+  { emoji: "🌊", text: "My love for you keeps growing like waves on the shore", bg: "linear-gradient(135deg, #4facfe, #00f2fe)" },
+  { emoji: "🎵", text: "You're the harmony to my messy life song", bg: "linear-gradient(135deg, #a18cd1, #fbc2eb)" },
+  { emoji: "💕", text: "You're the reason I believe in forever", bg: "linear-gradient(135deg, #ff6b9d, #c44569)" },
+  { emoji: "🤭", text: "I love you but your obsession with that show is concerning", bg: "linear-gradient(135deg, #a1c4fd, #c2e9fb)" },
+  { emoji: "🌸", text: "You're the cherry blossom of my life — rare and beautiful", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "✨", text: "You turned my world from black and white into technicolor", bg: "linear-gradient(135deg, #fddb92, #d1fdff)" },
+  { emoji: "😈", text: "I like your face... but you in that outfit though", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "🏡", text: "You turned my house into a home with just your presence", bg: "linear-gradient(135deg, #d4fc79, #96e6a1)" },
+  { emoji: "🫀", text: "You own a piece of my heart that nobody else can touch", bg: "linear-gradient(135deg, #f5576c, #ff6b9d)" },
+  { emoji: "🧸", text: "You're the best thing I never planned for", bg: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+  { emoji: "😤", text: "I love you but you take 100 years to reply sometimes", bg: "linear-gradient(135deg, #f093fb, #f5576c)" },
+  { emoji: "🌿", text: "You grew on me like a garden and now I can't imagine life without you", bg: "linear-gradient(135deg, #84fab0, #8fd3f4)" },
+  { emoji: "🎭", text: "I like your kindness... but your petty side is iconic", bg: "linear-gradient(135deg, #a18cd1, #fbc2eb)" },
+  { emoji: "💫", text: "You make ordinary moments feel extraordinary", bg: "linear-gradient(135deg, #fddb92, #d1fdff)" },
+  { emoji: "🫶", text: "Falling in love with you was the best accident ever", bg: "linear-gradient(135deg, #ff9a9e, #fad0c4)" },
+  { emoji: "🎶", text: "You're the words to the love song my heart sings", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "💕", text: "I love you more today than yesterday... and yesterday I loved you a lot", bg: "linear-gradient(135deg, #ff6b9d, #c44569)" },
+  { emoji: "😈", text: "I like your humor... but you laughing at 2am is unmatched", bg: "linear-gradient(135deg, #a1c4fd, #c2e9fb)" },
+  { emoji: "🌅", text: "You're the golden hour that makes everything glow", bg: "linear-gradient(135deg, #fda085, #f6d365)" },
+  { emoji: "🧸", text: "Cuddle me, annoy me, love me — forever sounds good", bg: "linear-gradient(135deg, #d4fc79, #96e6a1)" },
+  { emoji: "🫀", text: "You're not just my love, you're my whole heart's home", bg: "linear-gradient(135deg, #f5576c, #ff6b9d)" },
+  { emoji: "✨", text: "I love how you believe in me even when I don't", bg: "linear-gradient(135deg, #89f7fe, #66a6ff)" },
+  { emoji: "😤", text: "I love you but stop eating my leftovers", bg: "linear-gradient(135deg, #f6d365, #fda085)" },
+  { emoji: "🌊", text: "You're the calm in my chaos and the chaos in my calm", bg: "linear-gradient(135deg, #4facfe, #00f2fe)" },
+  { emoji: "🫶", text: "You make love look easy and life look beautiful", bg: "linear-gradient(135deg, #ff9a9e, #fecfef)" },
+  { emoji: "🤭", text: "I like your sweetness... but I like your sass more", bg: "linear-gradient(135deg, #f093fb, #f5576c)" },
+  { emoji: "💫", text: "In a world full of temporary things, you're my forever", bg: "linear-gradient(135deg, #667eea, #764ba2)" },
+  { emoji: "💕", text: "Thank you for being the reason I look forward to tomorrow", bg: "linear-gradient(135deg, #ff6b9d, #c44569)" },
+  { emoji: "🫠", text: "I love you... but I love when you wear THAT outfit more", bg: "linear-gradient(135deg, #a1c4fd, #c2e9fb)" },
+  { emoji: "🎭", text: "You're my favorite person to annoy for the rest of my life", bg: "linear-gradient(135deg, #a18cd1, #fbc2eb)" },
+];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let deck = shuffle(cards);
+let currentIndex = 0;
+let liked = [];
+let startX = 0, startY = 0, currentX = 0, isDragging = false;
+
+const cardContainer = document.getElementById('cardContainer');
+const progressFill = document.getElementById('progressFill');
+const progressText = document.getElementById('progressText');
+const resultScreen = document.getElementById('resultScreen');
+const app = document.getElementById('app');
+
+function createCard(cardData, index) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.background = cardData.bg;
+  card.style.boxShadow = '0 8px 30px rgba(0,0,0,0.45)';
+  card.innerHTML = `
+    <div class="card-inner">
+      <div class="stamp stamp-like">LIKE</div>
+      <div class="stamp stamp-nope">NOPE</div>
+      <div class="card-emoji">${cardData.emoji}</div>
+      <div class="card-text">${cardData.text}</div>
+      <div class="card-number">${index + 1} / ${deck.length}</div>
+    </div>
+  `;
+  return card;
+}
+
+function updateProgress() {
+  const pct = (currentIndex / deck.length) * 100;
+  progressFill.style.width = pct + '%';
+  progressText.textContent = `${Math.min(currentIndex + 1, deck.length)} / ${deck.length}`;
+}
+
+function renderCards() {
+  cardContainer.innerHTML = '';
+  const remaining = deck.length - currentIndex;
+  const toShow = Math.min(3, remaining);
+
+  for (let i = toShow - 1; i >= 0; i--) {
+    const cardData = deck[currentIndex + i];
+    const card = createCard(cardData, currentIndex + i);
+    const scale = 1 - (toShow - 1 - i) * 0.05;
+    const translateY = (toShow - 1 - i) * 10;
+    card.style.transform = `scale(${scale}) translateY(${translateY}px)`;
+    card.style.zIndex = toShow - i;
+    card.style.opacity = i === toShow - 1 ? 0.5 : 1;
+
+    if (i === toShow - 1) {
+      setupSwipe(card);
+    }
+
+    cardContainer.appendChild(card);
+  }
+
+  updateProgress();
+}
+
+function setupSwipe(card) {
+  let horizontal = null;
+
+  card.addEventListener('pointerdown', (e) => {
+    if (isDragging) return;
+    isDragging = true;
+    horizontal = null;
+    startX = e.clientX;
+    startY = e.clientY;
+    currentX = 0;
+    card.style.transition = 'none';
+    card.setPointerCapture(e.pointerId);
+  });
+
+  card.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (horizontal === null) {
+      if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+      horizontal = Math.abs(dx) > Math.abs(dy);
+      if (!horizontal) {
+        isDragging = false;
+        return;
+      }
+    }
+
+    if (!horizontal) return;
+
+    e.preventDefault();
+    currentX = dx;
+    const rotation = currentX * 0.1;
+    const lift = Math.min(Math.abs(currentX) * 0.06, 12);
+    card.style.transform = `translateX(${currentX}px) rotate(${rotation}deg) translateY(${-lift}px)`;
+
+    const likeStamp = card.querySelector('.stamp-like');
+    const nopeStamp = card.querySelector('.stamp-nope');
+    const opacity = Math.min(Math.abs(currentX) / 70, 1);
+
+    if (currentX > 0) {
+      likeStamp.style.opacity = opacity;
+      nopeStamp.style.opacity = 0;
+      card.style.boxShadow = `0 8px 30px rgba(0,0,0,0.45), 0 0 ${opacity * 40}px rgba(76,255,114,${opacity * 0.35})`;
+    } else {
+      nopeStamp.style.opacity = opacity;
+      likeStamp.style.opacity = 0;
+      card.style.boxShadow = `0 8px 30px rgba(0,0,0,0.45), 0 0 ${opacity * 40}px rgba(255,68,68,${opacity * 0.35})`;
+    }
+  });
+
+  card.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    card.style.transition = 'transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.3s ease, opacity 0.35s ease';
+
+    if (currentX > 70) {
+      flyOut(card, 'right');
+    } else if (currentX < -70) {
+      flyOut(card, 'left');
+    } else {
+      card.style.transform = 'scale(1) translateY(0)';
+      card.style.boxShadow = '0 8px 30px rgba(0,0,0,0.45)';
+      card.querySelector('.stamp-like').style.opacity = 0;
+      card.querySelector('.stamp-nope').style.opacity = 0;
+    }
+    currentX = 0;
+  });
+
+  card.addEventListener('pointercancel', () => {
+    isDragging = false;
+    currentX = 0;
+    card.style.transition = 'transform 0.3s ease';
+    card.style.transform = 'scale(1) translateY(0)';
+    card.style.boxShadow = '0 8px 30px rgba(0,0,0,0.45)';
+  });
+}
+
+function flyOut(card, direction) {
+  const vw = window.innerWidth;
+  const distance = direction === 'right' ? vw * 1.5 : -vw * 1.5;
+  const rotation = direction === 'right' ? 30 : -30;
+  card.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s ease';
+  card.style.transform = `translateX(${distance}px) rotate(${rotation}deg)`;
+  card.style.opacity = '0';
+
+  if (direction === 'right') {
+    liked.push(deck[currentIndex]);
+    spawnHearts(6);
+  }
+
+  setTimeout(() => {
+    currentIndex++;
+    if (currentIndex >= deck.length) {
+      showResult();
+    } else {
+      renderCards();
+    }
+  }, 380);
+}
+
+function spawnHearts(count) {
+  const emojis = ['❤️','💖','💗','💕','💘','🩷','🤍'];
+  for (let i = 0; i < count; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart-burst';
+    heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    heart.style.left = (30 + Math.random() * 40) + 'vw';
+    heart.style.top = (30 + Math.random() * 40) + 'vh';
+    heart.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+    heart.style.animationDelay = (Math.random() * 0.25) + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 900);
+  }
+}
+
+function showResult() {
+  app.style.display = 'none';
+  resultScreen.classList.add('active');
+
+  const pct = Math.round((liked.length / deck.length) * 100);
+  const emoji = document.getElementById('resultEmoji');
+  const title = document.getElementById('resultTitle');
+  const subtitle = document.getElementById('resultSubtitle');
+  const list = document.getElementById('likedList');
+
+  if (pct >= 80) {
+    emoji.textContent = '😍';
+    title.textContent = "You Love Me A LOT!";
+    subtitle.textContent = `You liked ${liked.length} out of ${deck.length} cards (${pct}%). I knew it! You're absolutely amazing and I love you more than anything! 💕`;
+    spawnConfetti();
+  } else if (pct >= 50) {
+    emoji.textContent = '🥰';
+    title.textContent = "I See The Love!";
+    subtitle.textContent = `You liked ${liked.length} out of ${deck.length} cards (${pct}%). That's enough for me — I'll keep winning you over every day! 💗`;
+    spawnConfetti();
+  } else if (pct >= 20) {
+    emoji.textContent = '😊';
+    title.textContent = "Hmm, Playing Hard To Get?";
+    subtitle.textContent = `You liked ${liked.length} out of ${deck.length} cards (${pct}%). Don't worry, I have a lifetime to prove myself! 💪`;
+  } else {
+    emoji.textContent = '😢';
+    title.textContent = "Ouch, That Stings!";
+    subtitle.textContent = `Only ${liked.length} out of ${deck.length} (${pct}%). I'll just have to try harder! 😤💕`;
+  }
+
+  if (liked.length > 0) {
+    list.innerHTML = '<div style="padding:8px;color:#ff6b9d;font-weight:700;font-size:0.85rem;">Cards You Liked ♥</div>';
+    liked.forEach(c => {
+      const item = document.createElement('div');
+      item.className = 'liked-item';
+      item.textContent = `${c.emoji} ${c.text}`;
+      list.appendChild(item);
+    });
+  } else {
+    list.innerHTML = '<div style="padding:16px;color:#887788;font-size:0.85rem;">You didn\'t like any... but I\'ll keep trying! 💕</div>';
+  }
+}
+
+function spawnConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#ff6b9d','#ff3366','#fbc2eb','#a18cd1','#4facfe','#ffecd2','#f6d365','#84fab0','#ff4444','#4cff72'];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    const size = 4 + Math.random() * 8;
+    c.style.width = size + 'px';
+    c.style.height = size + 'px';
+    c.style.animationDuration = (2 + Math.random() * 3) + 's';
+    c.style.animationDelay = (Math.random() * 1.5) + 's';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    container.appendChild(c);
+    setTimeout(() => c.remove(), 5000);
+  }
+}
+
+function createBgHearts() {
+  const bg = document.getElementById('heartsBg');
+  for (let i = 0; i < 12; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'floating-heart';
+    heart.textContent = '♥';
+    heart.style.left = Math.random() * 100 + '%';
+    heart.style.fontSize = (12 + Math.random() * 20) + 'px';
+    heart.style.animationDuration = (12 + Math.random() * 18) + 's';
+    heart.style.animationDelay = (Math.random() * 12) + 's';
+    bg.appendChild(heart);
+  }
+}
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  currentIndex = 0;
+  liked = [];
+  deck = shuffle(cards);
+  resultScreen.classList.remove('active');
+  app.style.display = 'flex';
+  renderCards();
+});
+
+createBgHearts();
+renderCards();
+</script>
+</body>
+</html>
